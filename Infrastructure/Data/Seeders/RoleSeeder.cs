@@ -1,19 +1,18 @@
-﻿using Microsoft.AspNetCore.Identity;
+﻿using Domain.Enums;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Infrastructure.Data.Seeders;
 
 public static class RoleSeeder
 {
-    public static readonly string[] DefaultRoles = { "Admin", "Donor", "CampaignManager" };
-
     public static async Task SeedAsync(IServiceProvider services)
     {
         using var scope = services.CreateScope();
         var roleManager = scope.ServiceProvider
             .GetRequiredService<RoleManager<IdentityRole<Guid>>>();
 
-        foreach (var roleName in DefaultRoles)
+        foreach (var roleName in Enum.GetNames<AppRole>())
         {
             if (await roleManager.RoleExistsAsync(roleName))
                 continue;

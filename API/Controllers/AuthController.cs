@@ -1,9 +1,11 @@
-﻿using Application.Abstractions.Interfaces.Services;
+﻿using API.DTOs.Auth;
+using Application.Abstractions.Interfaces.Services;
 using Application.Features.Auth.LoginCommand;
 using Application.Features.Auth.LogoutCommand;
 using Application.Features.Auth.Queries.ProfileQuery;
 using Application.Features.Auth.RefreshCommand;
 using Application.Features.Auth.RegisterCommand;
+using Domain.Enums;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -21,9 +23,12 @@ namespace API.Controllers
         }
         
         [HttpPost("register")]
-        public async Task<ActionResult> RegisterAsync(RegisterCommandDto dto, CancellationToken cancellationToken)
+        public async Task<ActionResult> RegisterAsync(RegisterUserDto dto, CancellationToken cancellationToken)
         {
-            var result = await authService.RegisterAsync(dto, cancellationToken);
+            var prefferLanguage = Language.EN;
+            Enum.TryParse(dto.PrefferLanguage, out prefferLanguage);
+
+            var result = await authService.RegisterAsync(new RegisterUserCommandDto(dto.Email, dto.FullName, dto.Password, prefferLanguage, AppRole.Donor), cancellationToken);
             return result.IsFailure ? result.ToActionResult(HttpContext) : Created();
         }
         
