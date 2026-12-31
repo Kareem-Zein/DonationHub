@@ -4,4 +4,4 @@ using MediatR;
 
 namespace Application.Features.Auth.Commands.RegisterUser;
 
-public sealed record RegisterUserCommand(string Email, string FullName, string Password, Language PrefferLanguage) : IRequest<Result<Guid>>;
+public sealed record RegisterUserCommand(string Email, string FullName, string Password, Language PrefferLanguage, AppRole Role) : IRequest<Result<Guid>>;

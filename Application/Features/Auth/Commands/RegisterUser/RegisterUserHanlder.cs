@@ -12,6 +12,7 @@ internal class RegisterUserHanlder(IIdentityService identityService) : IRequestH
             Email = request.Email,
             FullName = request.FullName,
             Password = request.Password,
-            PrefferLanguage = request.PrefferLanguage
+            PrefferLanguage = request.PrefferLanguage,
+            Role = request.Role
         }, cancellationToken);
 }

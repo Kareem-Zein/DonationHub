@@ -12,4 +12,6 @@ public interface IIdentityService
     Task<Result<Guid>> RegisterAsync(IdentityRegisterDto dto, CancellationToken cancellationToken);
     Task<Result<UserDataDTO>> GetUserDataByIdAsync(Guid userId, CancellationToken cancellationToken);
     Task<Result<ProfileQueryDto>> ProfileAsync(Guid userId, CancellationToken cancellationToken);
+
+    Task<bool> IsEmailExistsAsync(string email);
 }

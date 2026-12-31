@@ -78,7 +78,7 @@ builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
 builder.Services.AddInfrastructure(builder.Configuration)
-    .RegisterApplication();
+    .AddApplication();
 
 builder.Services.AddApiAuthentication();
 
@@ -104,6 +104,7 @@ if (app.Environment.IsDevelopment())
 }
 
 await RoleSeeder.SeedAsync(app.Services);
+await AdminDataSeeder.SeedAsync(app.Services);
 
 if (!app.Environment.IsDevelopment())
     app.UseHttpsRedirection();

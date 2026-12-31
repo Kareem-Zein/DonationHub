@@ -25,6 +25,9 @@ internal class IdentityService(UserManager<ApplicationUser> userManager, TimePro
         return new UserDataDTO(userId, user.Email!, user.UserName!, user.IsActive, roles.AsReadOnly());
     }
 
+    public async Task<bool> IsEmailExistsAsync(string email)
+        => (await userManager.FindByEmailAsync(email)) is not null;
+
     public async Task<Result<LoginIdentityResponseDto>> LoginAsync(LoginCommandDto dto, CancellationToken cancellationToken)
     {
         var user = await userManager.FindByEmailAsync(dto.Email);
@@ -74,7 +77,7 @@ internal class IdentityService(UserManager<ApplicationUser> userManager, TimePro
 
             ct.ThrowIfCancellationRequested();
 
-            var roleResult = await userManager.AddToRoleAsync(userModel.Value!, "Donor");
+            var roleResult = await userManager.AddToRoleAsync(userModel.Value!, dto.Role.ToString());
 
             return roleResult.ToResult(userModel.Value!.Id);
         }, cancellationToken);

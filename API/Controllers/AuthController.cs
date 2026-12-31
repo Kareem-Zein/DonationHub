@@ -6,6 +6,7 @@ using Application.Features.Auth.LogoutCommand;
 using Application.Features.Auth.Queries.ProfileQuery;
 using Application.Features.Auth.RefreshCommand;
 using Application.Features.Auth.RegisterCommand;
+using Domain.Enums;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -26,7 +27,10 @@ namespace API.Controllers
         [HttpPost("register")]
         public async Task<ActionResult<Guid>> RegisterAsync(RegisterRequestDto dto, CancellationToken cancellationToken)
         {
-            var result = await sender.Send(new RegisterUserCommand(dto.Email, dto.FullName, dto.Password, dto.PrefferLanguage), cancellationToken);
+            var prefferLanguage = Language.EN;
+            Enum.TryParse(dto.PrefferLanguage, out prefferLanguage);
+
+            var result = await sender.Send(new RegisterUserCommand(dto.Email, dto.FullName, dto.Password, prefferLanguage, Domain.Enums.AppRole.Donor), cancellationToken);
             return result.IsFailure ? result.ToActionResult(HttpContext) : Created("auth/users", result.Value!);
         }
         

@@ -57,12 +57,12 @@ public static class DependencyInjection
             .BindConfiguration(RefreshTokenOptions.SectionName)
             .ValidateDataAnnotations()
             .ValidateOnStart();
-        
-        //services
-        //    .AddOptions<SeedAdminOptions>()
-        //    .BindConfiguration(SeedAdminOptions.SectionName)
-        //    .ValidateDataAnnotations()
-        //    .ValidateOnStart();
+
+        services
+            .AddOptions<SeedAdminOptions>()
+            .BindConfiguration(SeedAdminOptions.SectionName)
+            .ValidateDataAnnotations()
+            .ValidateOnStart();
 
         return services;
     }

@@ -10,6 +10,5 @@ public sealed class LoginCommandDto
 
 
     [Required]
-    [MinLength(8)]
     public string Password { get; set; } = string.Empty;
 }
