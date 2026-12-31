@@ -1,5 +1,5 @@
 ﻿using Application.Abstractions.Interfaces.Services;
-using Application.Features.Auth.LoginCommand;
+using Application.Features.Auth.Commands.LoginCommand;
 using Application.Features.Auth.LogoutCommand;
 using Application.Features.Auth.Queries.ProfileQuery;
 using Application.Features.Auth.RefreshCommand;
@@ -14,32 +14,6 @@ internal sealed class AuthService(
     IJwtService jwtService,
     ICurrentUserService currentUserService) : IAuthService
 {
-    public async Task<Result<LoginCommandResultDto>> LoginAsync(LoginCommandDto dto, CancellationToken cancellationToken)
-    {
-        var loginResult = await identityService.LoginAsync(dto, cancellationToken);
-
-        if (loginResult.IsFailure)
-            return Result<LoginCommandResultDto>.Failure(loginResult.Errors.ToArray());
-
-        var result = loginResult.Value!;
-
-        if (!result.IsActive)
-            return Result<LoginCommandResultDto>.Failure(Error.Forbidden("Auth.AccountDeactivated", "Account deactivated"));
-
-        var refreshToken = await refreshTokenService.NewRefreshTokenAsync(result.UserId, cancellationToken);
-
-        if (refreshToken.IsFailure)
-            return Result<LoginCommandResultDto>.Failure(refreshToken.Errors.ToArray());
-
-        var jwt = jwtService.GenerateAccessToken(new(result.UserId, result.Email, result.UserName, result.Roles.AsReadOnly()));
-
-        return Result<LoginCommandResultDto>.Success(new()
-        {
-            RefreshToken = refreshToken.Value!,
-            AccessToken = jwt.AccessToken,
-            AccessTokenExpiresAtUtc = jwt.ExpireAtUtc
-        });
-    }
 
     public async Task<Result> LogoutAsync(LogoutCommandDto dto, CancellationToken cancellationToken)
         => await refreshTokenService.RevokeAsync(dto.RefreshToken, cancellationToken);

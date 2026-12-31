@@ -1,11 +1,11 @@
 ﻿using API.Requests.Auth;
 using Application.Abstractions.Interfaces.Services;
+using Application.Features.Auth.Commands.Login;
+using Application.Features.Auth.Commands.LoginCommand;
 using Application.Features.Auth.Commands.RegisterUser;
-using Application.Features.Auth.LoginCommand;
 using Application.Features.Auth.LogoutCommand;
 using Application.Features.Auth.Queries.ProfileQuery;
 using Application.Features.Auth.RefreshCommand;
-using Application.Features.Auth.RegisterCommand;
 using Domain.Enums;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
@@ -18,9 +18,9 @@ namespace API.Controllers
     public sealed class AuthController(IAuthService authService, ISender sender) : ControllerBase
     {
         [HttpPost("login")]
-        public async Task<ActionResult<LoginCommandResultDto>> LoginAsync(LoginCommandDto dto, CancellationToken cancellationToken)
+        public async Task<ActionResult<LoginCommandResultDto>> LoginAsync(LoginRequestDto dto, CancellationToken cancellationToken)
         {
-            var result = await authService.LoginAsync(dto, cancellationToken);
+            var result = await sender.Send(new LoginCommand(dto.Email, dto.Password));
             return result.ToActionResult(HttpContext);
         }
         

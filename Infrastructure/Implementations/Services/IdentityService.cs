@@ -1,7 +1,8 @@
 ﻿using Application.Abstractions.Interfaces;
 using Application.Abstractions.Interfaces.Services;
+using Application.Features.Auth.Commands.Login;
+using Application.Features.Auth.Commands.LoginCommand;
 using Application.Features.Auth.DTOs;
-using Application.Features.Auth.LoginCommand;
 using Application.Features.Auth.Queries.ProfileQuery;
 using Application.Features.Auth.RegisterCommand;
 using Domain.Abstractions;
@@ -28,7 +29,7 @@ internal class IdentityService(UserManager<ApplicationUser> userManager, TimePro
     public async Task<bool> IsEmailExistsAsync(string email)
         => (await userManager.FindByEmailAsync(email)) is not null;
 
-    public async Task<Result<LoginIdentityResponseDto>> LoginAsync(LoginCommandDto dto, CancellationToken cancellationToken)
+    public async Task<Result<LoginIdentityResponseDto>> LoginAsync(LoginCommand dto, CancellationToken cancellationToken)
     {
         var user = await userManager.FindByEmailAsync(dto.Email);
 

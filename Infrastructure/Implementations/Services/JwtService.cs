@@ -1,6 +1,5 @@
 ﻿using Application.Abstractions.Interfaces.Services;
 using Application.Features.Auth.DTOs;
-using Application.Features.Auth.LoginCommand;
 using Infrastructure.Options;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;

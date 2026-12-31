@@ -1,5 +1,4 @@
 ﻿using Application.Features.Auth.DTOs;
-using Application.Features.Auth.LoginCommand;
 
 namespace Application.Abstractions.Interfaces.Services;
 
