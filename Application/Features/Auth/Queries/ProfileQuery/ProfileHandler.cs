@@ -1,15 +1,16 @@
 ﻿using Application.Abstractions.Interfaces.Services;
-using Application.Features.Auth.Queries.ProfileQuery;
 using Domain.Abstractions;
+using MediatR;
 
-namespace Application.Features.Auth;
+namespace Application.Features.Auth.Queries.ProfileQuery;
 
-internal sealed class AuthService(
-    IIdentityService identityService,
-    ICurrentUserService currentUserService) : IAuthService
+internal sealed class ProfileHandler 
+    (
+        ICurrentUserService currentUserService,
+        IIdentityService identityService
+    ): IRequestHandler<ProfileQuery, Result<ProfileQueryDto>>
 {
-
-    public async Task<Result<ProfileQueryDto>> ProfileAsync(CancellationToken cancellationToken)
+    public async Task<Result<ProfileQueryDto>> Handle(ProfileQuery request, CancellationToken cancellationToken)
     {
         var userId = currentUserService.GetCurrentUserId();
 

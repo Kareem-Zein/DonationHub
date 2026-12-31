@@ -1,6 +1,5 @@
 ﻿using Application.Abstractions.Interfaces.Services;
 using Application.Behaviors;
-using Application.Features.Auth;
 using Application.Implementations.Services;
 using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
@@ -12,7 +11,6 @@ public static class DependencyInjection
     public static IServiceCollection AddApplication(this IServiceCollection services)
     {
         services.AddScoped<IRefreshTokenService, RefreshTokenService>();
-        services.AddScoped<IAuthService, AuthService>();
 
         var assembly = typeof(DependencyInjection).Assembly;
 

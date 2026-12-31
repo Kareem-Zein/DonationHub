@@ -1,5 +1,4 @@
 ﻿using API.Requests.Auth;
-using Application.Abstractions.Interfaces.Services;
 using Application.Features.Auth.Commands.Login;
 using Application.Features.Auth.Commands.LoginCommand;
 using Application.Features.Auth.Commands.Logout;
@@ -15,7 +14,7 @@ namespace API.Controllers
 {
     [ApiController]
     [Route("api/auth")]
-    public sealed class AuthController(IAuthService authService, ISender sender) : ControllerBase
+    public sealed class AuthController(ISender sender) : ControllerBase
     {
         [HttpPost("login")]
         public async Task<ActionResult<LoginCommandResultDto>> LoginAsync(LoginRequestDto dto, CancellationToken cancellationToken)
@@ -52,7 +51,7 @@ namespace API.Controllers
         [HttpGet("me")]
         public async Task<ActionResult<ProfileQueryDto>> Profile(CancellationToken cancellationToken)
         {
-            var result = await authService.ProfileAsync(cancellationToken);
+            var result = await sender.Send(new ProfileQuery(), cancellationToken);
             return result.ToActionResult(HttpContext);
         }
     }
