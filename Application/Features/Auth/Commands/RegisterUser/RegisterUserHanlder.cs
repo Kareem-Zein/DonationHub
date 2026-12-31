@@ -7,7 +7,7 @@ namespace Application.Features.Auth.Commands.RegisterUser;
 internal class RegisterUserHanlder(IIdentityService identityService) : IRequestHandler<RegisterUserCommand, Result<Guid>>
 {
     public async Task<Result<Guid>> Handle(RegisterUserCommand request, CancellationToken cancellationToken)
-        => await identityService.RegisterAsync(new RegisterCommand.IdentityRegisterDto
+        => await identityService.RegisterAsync(new IdentityRegisterDto
         {
             Email = request.Email,
             FullName = request.FullName,

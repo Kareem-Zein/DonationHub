@@ -2,9 +2,9 @@
 using Application.Abstractions.Interfaces.Services;
 using Application.Features.Auth.Commands.Login;
 using Application.Features.Auth.Commands.LoginCommand;
+using Application.Features.Auth.Commands.RegisterUser;
 using Application.Features.Auth.DTOs;
 using Application.Features.Auth.Queries.ProfileQuery;
-using Application.Features.Auth.RegisterCommand;
 using Domain.Abstractions;
 using Infrastructure.Extensions;
 using Infrastructure.Identity;

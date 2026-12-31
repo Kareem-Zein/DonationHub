@@ -1,6 +1,6 @@
 ﻿using Domain.Enums;
 
-namespace Application.Features.Auth.RegisterCommand;
+namespace Application.Features.Auth.Commands.RegisterUser;
 
 public class IdentityRegisterDto
 {

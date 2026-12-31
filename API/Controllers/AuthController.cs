@@ -2,10 +2,10 @@
 using Application.Abstractions.Interfaces.Services;
 using Application.Features.Auth.Commands.Login;
 using Application.Features.Auth.Commands.LoginCommand;
+using Application.Features.Auth.Commands.RefreshToken;
 using Application.Features.Auth.Commands.RegisterUser;
 using Application.Features.Auth.LogoutCommand;
 using Application.Features.Auth.Queries.ProfileQuery;
-using Application.Features.Auth.RefreshCommand;
 using Domain.Enums;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
@@ -35,9 +35,9 @@ namespace API.Controllers
         }
         
         [HttpPost("refresh")]
-        public async Task<ActionResult<RefreshCommandResultDto>> RefreshAsync(RefreshCommandDto dto, CancellationToken cancellationToken)
+        public async Task<ActionResult<RefreshTokenResultDto>> RefreshAsync(RefreshTokenRequestDto dto, CancellationToken cancellationToken)
         {
-            var result = await authService.RefreshAsync(dto, cancellationToken);
+            var result = await sender.Send(new RefreshTokenCommand(dto.RefreshToken), cancellationToken);
             return result.ToActionResult(HttpContext);
         }
         
