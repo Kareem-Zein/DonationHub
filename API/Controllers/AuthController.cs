@@ -5,6 +5,7 @@ using Application.Features.Auth.Commands.Logout;
 using Application.Features.Auth.Commands.RefreshToken;
 using Application.Features.Auth.Commands.RegisterUser;
 using Application.Features.Auth.Queries.ProfileQuery;
+using Asp.Versioning;
 using Domain.Enums;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
@@ -13,7 +14,8 @@ using Microsoft.AspNetCore.Mvc;
 namespace API.Controllers
 {
     [ApiController]
-    [Route("api/auth")]
+    [ApiVersion(1)]
+    [Route("api/v{version:apiVersion}/auth")]
     public sealed class AuthController(ISender sender) : ControllerBase
     {
         [HttpPost("login")]

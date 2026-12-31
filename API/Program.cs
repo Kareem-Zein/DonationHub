@@ -3,6 +3,7 @@ using API.Extensions;
 using API.Services;
 using Application;
 using Application.Abstractions.Interfaces.Services;
+using Asp.Versioning;
 using Infrastructure.Data.Development;
 using Infrastructure.Data.Seeders;
 using Infrastructure.Extensions;
@@ -42,7 +43,7 @@ builder.Services.PostConfigure<ApiBehaviorOptions>(options =>
                     ? $"Binding.{kv.Key}"
                     : $"Validation.{kv.Key}",
                 message = string.IsNullOrWhiteSpace(e.ErrorMessage)
-                    ? e.Exception?.Message ?? "Invalid value."
+                    ? "Invalid value."
                     : e.ErrorMessage
             }))
             .ToArray();
@@ -84,19 +85,54 @@ builder.Services.AddApiAuthentication();
 
 builder.Services.AddControllers();
 
-builder.Services.AddOpenApi("v1", options => {
-    options.AddDocumentTransformer<BearerSecuritySchemeTransformer>();
-});
+builder.Services
+    .AddApiVersioning(options =>
+    {
+        options.DefaultApiVersion = new ApiVersion(1, 0);
+        options.ApiVersionReader = new UrlSegmentApiVersionReader();
+        options.ReportApiVersions = true;
+    })
+    .AddMvc()
+    .AddApiExplorer(options =>
+    {
+        options.GroupNameFormat = "'v'VVV";
+        options.SubstituteApiVersionInUrl = true;
+    })
+    .AddOpenApi(options =>
+    {
+        options.Document
+            .AddDocumentTransformer<BearerSecuritySchemeTransformer>();
+    });
 
 var app = builder.Build();
 
 app.UseExceptionHandler();
+
+if (!app.Environment.IsDevelopment())
+{
+    app.UseHsts();
+}
+
 app.UseStatusCodePages();
+
+app.UseHttpsRedirection();
 
 if (app.Environment.IsDevelopment())
 {
-    app.MapOpenApi();
-    app.MapScalarApiReference();
+    app.MapOpenApi().WithDocumentPerVersion();
+    app.MapScalarApiReference(
+        options =>
+        {
+            var descriptions = app.DescribeApiVersions();
+
+            for (var i = 0; i < descriptions.Count; i++)
+            {
+                var description = descriptions[i];
+                var isDefault = i == descriptions.Count - 1;
+
+                options.AddDocument(description.GroupName, description.GroupName, isDefault: isDefault);
+            }
+        });
 
     // Used only for development to update database.
     // Do not use it in your applications.
@@ -105,9 +141,6 @@ if (app.Environment.IsDevelopment())
 
 await RoleSeeder.SeedAsync(app.Services);
 await AdminDataSeeder.SeedAsync(app.Services);
-
-if (!app.Environment.IsDevelopment())
-    app.UseHttpsRedirection();
 
 app.UseAuthentication();
 app.UseAuthorization();
