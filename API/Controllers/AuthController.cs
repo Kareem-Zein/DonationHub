@@ -2,9 +2,9 @@
 using Application.Abstractions.Interfaces.Services;
 using Application.Features.Auth.Commands.Login;
 using Application.Features.Auth.Commands.LoginCommand;
+using Application.Features.Auth.Commands.Logout;
 using Application.Features.Auth.Commands.RefreshToken;
 using Application.Features.Auth.Commands.RegisterUser;
-using Application.Features.Auth.LogoutCommand;
 using Application.Features.Auth.Queries.ProfileQuery;
 using Domain.Enums;
 using MediatR;
@@ -42,9 +42,9 @@ namespace API.Controllers
         }
         
         [HttpPost("logout")]
-        public async Task<ActionResult> Logout(LogoutCommandDto dto, CancellationToken cancellationToken)
+        public async Task<ActionResult> Logout(LogoutRequestDto dto, CancellationToken cancellationToken)
         {
-            var result = await authService.LogoutAsync(dto, cancellationToken);
+            var result = await sender.Send(new LogoutCommand(dto.RefreshToken), cancellationToken);
             return result.ToActionResult(HttpContext);
         }
 
