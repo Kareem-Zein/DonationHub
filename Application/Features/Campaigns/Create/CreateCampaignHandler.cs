@@ -43,7 +43,7 @@ internal class CreateCampaignHandler
         }
         catch (DuplicationException e)
         {
-            return Result<Guid>.Failure(Error.Conflict($"Campaign.{e.Value}Exists", $"A campaign with the same {e.Value} already exists."));
+            return Result<Guid>.Failure(Error.Conflict($"Campaign.Conflict", $"A campaign with the same {e.Value} already exists."));
         }
     }
 }

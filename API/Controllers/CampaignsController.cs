@@ -1,6 +1,6 @@
 ﻿using API.Requests.Campaigns;
 using Application.Features.Campaigns.Create;
-using Application.Features.Categories.Commands.Create;
+using Application.Features.Campaigns.Update;
 using Asp.Versioning;
 using Domain.Enums;
 using MediatR;
@@ -31,5 +31,25 @@ public class CampaignsController(ISender sender) : ControllerBase
         var result = await sender.Send(command, cancellationToken);
 
         return result.IsFailure ? result.ToActionResult(HttpContext) : Created($"campaigns/{result.Value!}", result.Value!);
+    }
+
+    [HttpPut("{id}")]
+    public async Task<ActionResult> Update(Guid id, [FromBody] UpdateCampaignRequestDto request, CancellationToken cancellationToken)
+    {
+        var command = new UpdateCampaignCommand
+            (
+                request.RowVersion,
+                id,
+                request.TitleAr,
+                request.TitleEn,
+                request.GoalAmount,
+                request.EndDate,
+                request.DescriptionAr,
+                request.DescriptionEn
+            );
+
+        var result = await sender.Send(command, cancellationToken);
+
+        return result.ToActionResult(HttpContext);
     }
 }

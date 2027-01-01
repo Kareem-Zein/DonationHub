@@ -2,6 +2,8 @@
 using Domain.Entities.Base;
 using Domain.Enums;
 using Domain.ValueObjects;
+using static System.Runtime.InteropServices.JavaScript.JSType;
+using Error = Domain.Abstractions.Error;
 
 namespace Domain.Entities;
 
@@ -98,6 +100,18 @@ public sealed class Campaign : SoftDeletableEntity
         campaign.SetCreatedAtUtc(timeNow);
 
         return Result<Campaign>.Success(campaign);
+    }
+
+    public Result SetCategoryId(Guid categoryId)
+    {
+        if (categoryId == Guid.Empty)
+            return Result.Failure(Error.Validation(
+                "Campaign.CategoryRequired",
+                "A valid category is required."));
+
+        CategoryId = categoryId;
+
+        return Result.Success();
     }
 
     public Result UpdateGoalAmount(Money newGoalAmount, DateTimeOffset timeNow)
