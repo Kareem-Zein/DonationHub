@@ -2,6 +2,7 @@
 using Application.Features.Categories.Commands.Create;
 using Application.Features.Categories.Commands.Delete;
 using Application.Features.Categories.Commands.Update;
+using Application.Features.Categories.Queries.GetAllCategories;
 using Application.Features.Categories.Queries.GetById;
 using Asp.Versioning;
 using Domain.Enums;
@@ -47,6 +48,14 @@ namespace API.Controllers
         public async Task<ActionResult<CategoryResponseDto>> GetById(Guid id, CancellationToken cancellationToken)
         {
             var result = await sender.Send(new GetCategoryByIdQuery(id), cancellationToken);
+            return result.IsFailure ? result.ToActionResult(HttpContext) : Ok(result.Value!);
+        }
+
+        [HttpGet]
+        [AllowAnonymous]
+        public async Task<ActionResult<List<CategoryResponseDto>>> GetAll(CancellationToken cancellationToken)
+        {
+            var result = await sender.Send(new GetAllCategoriesQuery(), cancellationToken);
             return result.IsFailure ? result.ToActionResult(HttpContext) : Ok(result.Value!);
         }
     }

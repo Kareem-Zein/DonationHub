@@ -17,7 +17,8 @@ internal class GetCategoryByIdHandler
         var result = await categoryReadRepo.FirstOrDefaultAsync(c => new CategoryResponseDto
         {
             Name = anonymousUserService.GetLanguage() == Domain.Enums.Language.AR ? c.NameAr : c.NameEn,
-            Description = anonymousUserService.GetLanguage() == Domain.Enums.Language.AR ? c.DescriptionAr : c.DescriptionEn
+            Description = anonymousUserService.GetLanguage() == Domain.Enums.Language.AR ? c.DescriptionAr : c.DescriptionEn,
+            Id = c.Id
         }, c => c.Id == request.Id, cancellationToken);
 
         if (result is null)
