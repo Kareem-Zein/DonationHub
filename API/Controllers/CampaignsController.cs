@@ -1,5 +1,6 @@
 ﻿using API.Requests.Campaigns;
 using Application.Features.Campaigns.Create;
+using Application.Features.Campaigns.Delete;
 using Application.Features.Campaigns.Update;
 using Asp.Versioning;
 using Domain.Enums;
@@ -50,6 +51,13 @@ public class CampaignsController(ISender sender) : ControllerBase
 
         var result = await sender.Send(command, cancellationToken);
 
+        return result.ToActionResult(HttpContext);
+    }
+
+    [HttpDelete("{id}")]
+    public async Task<IActionResult> Delete(Guid id, CancellationToken cancellationToken)
+    {
+        var result = await sender.Send(new DeleteCampaignCommand(id), cancellationToken);
         return result.ToActionResult(HttpContext);
     }
 }

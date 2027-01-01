@@ -39,8 +39,22 @@ internal sealed class SoftDeletableInterceptor(TimeProvider timeProvider) : Save
                 continue;
             }
 
-            entry.State = EntityState.Unchanged;
             entry.Entity.Delete(utcNow);
+            entry.State = EntityState.Unchanged;
+
+            // For resolve error related to owned entries;
+
+            var ownedEntries = context.Entry(entry.Entity)
+            .References
+            .Where(reference => reference.TargetEntry?.Metadata.IsOwned() == true);
+
+            foreach (var reference in ownedEntries)
+            {
+                if (reference.TargetEntry!.State == EntityState.Deleted)
+                {
+                    reference.TargetEntry.State = EntityState.Unchanged;
+                }
+            }
 
             entry.Property(nameof(ISoftDeletableEntity.IsDeleted))
                 .IsModified = true;
