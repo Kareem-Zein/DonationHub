@@ -1,5 +1,6 @@
 ﻿using Application.Abstractions.Interfaces;
 using Application.Abstractions.Interfaces.Repositories;
+using Application.Abstractions.Interfaces.Services;
 using Domain.Abstractions;
 using Domain.Entities.Category;
 using MediatR;
@@ -10,11 +11,15 @@ internal class UpdateCategoryHandler
     (
         IGenericRepository<Category> categoryWriteRepo,
         IReadOnlyRepository<Category> categoryReadRepo,
-        IUnitOfWork unitOfWork
+        IUnitOfWork unitOfWork,
+        ICurrentUserService currentUserService
     ): IRequestHandler<UpdateCategoryCommand, Result>
 {
     public async Task<Result> Handle(UpdateCategoryCommand request, CancellationToken cancellationToken)
     {
+        if (currentUserService.IsAdmin == false)
+            return Result<Guid>.Failure(Error.Forbidden("Forbidden", "You do not have permission to access this resource."));
+
         var category = await categoryWriteRepo.GetByIdAsync(request.Id, cancellationToken);
 
         if (category is null)

@@ -1,5 +1,6 @@
 ﻿using Application.Abstractions.Interfaces;
 using Application.Abstractions.Interfaces.Repositories;
+using Application.Abstractions.Interfaces.Services;
 using Application.Exceptions;
 using Domain.Abstractions;
 using Domain.Entities.Category;
@@ -12,11 +13,15 @@ internal class CreateCategoryHandler
         IReadOnlyRepository<Category> caregoryReadRepo,
         IGenericRepository<Category> categoryWriteRepo,
         IUnitOfWork unitOfWork,
-        TimeProvider timeProvider
+        TimeProvider timeProvider,
+        ICurrentUserService currentUserService
     ): IRequestHandler<CreateCategoryCommand, Result<Guid>>
 {
     public async Task<Result<Guid>> Handle(CreateCategoryCommand request, CancellationToken cancellationToken)
     {
+        if (currentUserService.IsAdmin == false)
+            return Result<Guid>.Failure(Error.Forbidden("Forbidden", "You do not have permission to access this resource."));
+
         try
         {
             var existingCategory = await caregoryReadRepo.FirstOrDefaultAsync(c => new

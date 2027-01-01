@@ -10,6 +10,8 @@ public class CurrentUserService
         IAnonymousUserService anonymousUserService
     ) : ICurrentUserService
 {
+    public bool IsAdmin => IsInRole(AppRole.Admin);
+
     public Guid GetCurrentUserId()
     {
         var claim = httpContextAccessor.HttpContext?.User.Claims.FirstOrDefault(c => c.Type == JwtRegisteredClaimNames.Sub);
@@ -25,4 +27,7 @@ public class CurrentUserService
 
     public Language GetLanguage()
         => anonymousUserService.GetLanguage();
+
+    public bool IsInRole(AppRole role)
+        => httpContextAccessor.HttpContext?.User.IsInRole(role.ToString()) ?? false;
 }
