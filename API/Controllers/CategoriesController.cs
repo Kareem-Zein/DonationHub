@@ -1,5 +1,6 @@
 ﻿using API.Requests.Categories;
 using Application.Features.Categories.Commands.Create;
+using Application.Features.Categories.Commands.Update;
 using Asp.Versioning;
 using Domain.Enums;
 using MediatR;
@@ -19,6 +20,14 @@ namespace API.Controllers
         {
             var result = await sender.Send(new CreateCategoryCommand(request.NameAr, request.NameEn, request.DescriptionAr, request.DescriptionEn), cancellationToken);
             return result.IsFailure ? result.ToActionResult(HttpContext) : Created($"categories/{result.Value!}", result.Value!);
+        }
+        
+        
+        [HttpPut("{id}")]
+        public async Task<ActionResult<Guid>> Update(Guid id, UpdateCategoryRequestDto request, CancellationToken cancellationToken)
+        {
+            var result = await sender.Send(new UpdateCategoryCommand(id, request.NameAr, request.NameEn, request.DescriptionAr, request.DescriptionEn), cancellationToken);
+            return result.IsFailure ? result.ToActionResult(HttpContext) : Ok();
         }
     }
 }
