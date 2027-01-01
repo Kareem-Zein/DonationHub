@@ -1,0 +1,35 @@
+﻿using API.Requests.Campaigns;
+using Application.Features.Campaigns.Create;
+using Application.Features.Categories.Commands.Create;
+using Asp.Versioning;
+using Domain.Enums;
+using MediatR;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+
+namespace API.Controllers;
+
+[ApiController]
+[Route("/api/{version:apiVersion}/[controller]")]
+[ApiVersion(1)]
+[Authorize(Roles = nameof(AppRole.Admin))]
+public class CampaignsController(ISender sender) : ControllerBase
+{
+    [HttpPost("{categoryId}")]
+    public async Task<ActionResult<Guid>> Create(Guid categoryId, [FromBody] CreateCampaignRequestDto request, CancellationToken cancellationToken)
+    {
+        var command = new CreateCampaignCommand(
+                categoryId,
+                request.TitleAr,
+                request.TitleEn,
+                request.GoalAmount,
+                request.EndDate,
+                request.DescriptionAr,
+                request.DescriptionEn
+            );
+
+        var result = await sender.Send(command, cancellationToken);
+
+        return result.IsFailure ? result.ToActionResult(HttpContext) : Created($"campaigns/{result.Value!}", result.Value!);
+    }
+}

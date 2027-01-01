@@ -48,7 +48,7 @@ internal class UnitOfWork(AppDbContext appDbContext, ILogger<IUnitOfWork> logger
             var duplicationInfo = SqlExceptionParser.ParseDuplication(sqlEx.Message, sqlEx.Number);
 
             if (duplicationInfo is not null)
-                throw new DuplicationException(duplicationInfo.Table, duplicationInfo.Column, duplicationInfo.Index);
+                throw new DuplicationException(duplicationInfo.Table, duplicationInfo.Value, duplicationInfo.Index);
 
             throw;
         }

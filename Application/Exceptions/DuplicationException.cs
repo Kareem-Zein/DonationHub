@@ -4,12 +4,12 @@ public class DuplicationException : Exception
 {
     public string TableName { get; set; } = string.Empty;
     public string IndexName { get; set; } = string.Empty;
-    public string ColumnName { get; set; } = string.Empty;
+    public string Value { get; set; } = string.Empty;
 
-    public DuplicationException(string table, string column, string index)
+    public DuplicationException(string table, string value, string index)
     {
         TableName = table;
-        ColumnName = column;
+        Value = value;
         IndexName = index;
     }
 }

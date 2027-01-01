@@ -56,7 +56,7 @@ internal class CreateCategoryHandler
         }
         catch (DuplicationException e)
         {
-            return Result<Guid>.Failure(Error.Conflict($"Category.{e.ColumnName}Exists", $"A category with the same {e.ColumnName} already exists."));
+            return Result<Guid>.Failure(Error.Conflict($"Category.{e.Value}Exists", $"A category with the same {e.Value} already exists."));
         }
     }
 }

@@ -6,7 +6,7 @@ namespace Infrastructure.Extensions;
 public sealed record DuplicateKeyInfo(
     string Table,
     string Index,
-    string Column);
+    string Value);
 
 public static class SqlExceptionParser
 {
