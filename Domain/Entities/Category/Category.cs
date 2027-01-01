@@ -1,7 +1,7 @@
 ﻿using Domain.Abstractions;
 using Domain.Entities.Base;
 
-namespace Domain.Entities;
+namespace Domain.Entities.Category;
 
 public sealed class Category : SoftDeletableEntity
 {
@@ -22,7 +22,7 @@ public sealed class Category : SoftDeletableEntity
         var errors = ValidateName(nameAr, nameEn);
 
         if (timeNow == default)
-            errors.Add(Error.Validation("Category.TimeNowRequired", "Creation time must be provided."));
+            errors.Add(CategoryError.TimeNowRequired);
 
         if (errors.Count > 0)
             return Result<Category>.Failure(errors.ToArray());
@@ -66,14 +66,14 @@ public sealed class Category : SoftDeletableEntity
         var errors = new List<Error>();
 
         if (string.IsNullOrWhiteSpace(nameAr))
-            errors.Add(Error.Validation("Category.NameArRequired", "NameAr cannot be null or whitespace."));
+            errors.Add(CategoryError.NameArRequired);
 
         if (string.IsNullOrWhiteSpace(nameEn))
-            errors.Add(Error.Validation("Category.NameEnRequired", "NameEn cannot be null or whitespace."));
+            errors.Add(CategoryError.NameEnRequired);
 
         return errors;
     }
 
     public Result EnsureCanDelete(bool hasCampaigns)
-        => hasCampaigns ? Result.Failure(Error.Validation("Category.DeleteRestrict", "Cannot delete category that has campaigns")) : Result.Success();
+        => hasCampaigns ? Result.Failure(CategoryError.DeleteRestrict) : Result.Success();
 }

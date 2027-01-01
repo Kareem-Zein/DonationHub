@@ -1,10 +1,15 @@
 ﻿using Application.Abstractions.Interfaces;
+using Application.Exceptions;
 using Domain.Abstractions;
 using Infrastructure.Data;
+using Infrastructure.Extensions;
+using Microsoft.Data.SqlClient;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 
 namespace Infrastructure.Implementations;
 
-internal class UnitOfWork(AppDbContext appDbContext) : IUnitOfWork
+internal class UnitOfWork(AppDbContext appDbContext, ILogger<IUnitOfWork> logger) : IUnitOfWork
 {
     public async Task<Result> ExecuteInTransactionAsync(Func<CancellationToken, Task<Result>> func, CancellationToken cancellationToken)
     {
@@ -31,5 +36,21 @@ internal class UnitOfWork(AppDbContext appDbContext) : IUnitOfWork
     }
 
     public async Task<int> SaveChangesAsync(CancellationToken cancellationToken)
-        => await appDbContext.SaveChangesAsync(cancellationToken);
+    {
+        try
+        {
+            return await appDbContext.SaveChangesAsync(cancellationToken);
+        }
+        catch (DbUpdateException e) when (e.InnerException is SqlException sqlEx && (sqlEx.Number == 2601 || sqlEx.Number == 2627)) // SQL Server unique violation error codes
+        {
+            logger.LogError(sqlEx, "A unique constraint violation occurred while saving changes to the database.");
+
+            var duplicationInfo = SqlExceptionParser.ParseDuplication(sqlEx.Message, sqlEx.Number);
+
+            if (duplicationInfo is not null)
+                throw new DuplicationException(duplicationInfo.Table, duplicationInfo.Column, duplicationInfo.Index);
+
+            throw;
+        }
+    }
 }

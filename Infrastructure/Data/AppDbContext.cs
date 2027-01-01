@@ -1,4 +1,5 @@
 ﻿using Domain.Entities;
+using Domain.Entities.Category;
 using Infrastructure.Identity;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
