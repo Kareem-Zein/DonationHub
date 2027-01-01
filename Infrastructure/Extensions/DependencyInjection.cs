@@ -18,7 +18,22 @@ namespace Infrastructure.Extensions;
 
 public static class DependencyInjection
 {
-    public static IServiceCollection AddInfrastructure(this IServiceCollection services, IConfiguration configuration)
+    public static IServiceCollection AddInfrastructureOptions(this IServiceCollection services)
+    {
+        services
+            .AddOptionsWithValidateOnStart<RefreshTokenOptions>()
+            .BindConfiguration(RefreshTokenOptions.SectionName)
+            .ValidateDataAnnotations();
+
+        services
+            .AddOptionsWithValidateOnStart<SeedAdminOptions>()
+            .BindConfiguration(SeedAdminOptions.SectionName)
+            .ValidateDataAnnotations();
+
+        return services;
+    }
+
+    private static IServiceCollection AddDatabase(this IServiceCollection services, IConfiguration configuration)
     {
         var connectionStringBuilder = new SqlConnectionStringBuilder(configuration.GetConnectionString("DefaultConnection")
             ?? throw new InvalidOperationException("Connection string 'DefaultConnection' not found."))
@@ -31,6 +46,12 @@ public static class DependencyInjection
             options.UseSqlServer(connectionStringBuilder.ConnectionString)
                 .AddInterceptors(sp.GetRequiredService<AuditableInterceptor>(), sp.GetRequiredService<SoftDeletableInterceptor>());
         });
+        return services;
+    }
+
+    public static IServiceCollection AddInfrastructure(this IServiceCollection services, IConfiguration configuration)
+    {
+        services.AddDatabase(configuration);
 
         services.AddIdentity<ApplicationUser, IdentityRole<Guid>>(options =>
         {
@@ -55,18 +76,6 @@ public static class DependencyInjection
         services.AddScoped<IStringHasher, StringHasher>();
         services.AddScoped<IRefreshTokenGeneratorService, RefreshTokenGeneratorService>();
         services.AddScoped<IIdentityService, IdentityService>();
-
-        services
-            .AddOptions<RefreshTokenOptions>()
-            .BindConfiguration(RefreshTokenOptions.SectionName)
-            .ValidateDataAnnotations()
-            .ValidateOnStart();
-
-        services
-            .AddOptions<SeedAdminOptions>()
-            .BindConfiguration(SeedAdminOptions.SectionName)
-            .ValidateDataAnnotations()
-            .ValidateOnStart();
 
         return services;
     }
