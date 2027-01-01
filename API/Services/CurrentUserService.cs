@@ -1,9 +1,14 @@
 ﻿using Application.Abstractions.Interfaces.Services;
+using Domain.Enums;
 using System.IdentityModel.Tokens.Jwt;
 
 namespace API.Services;
 
-public class CurrentUserService(IHttpContextAccessor httpContextAccessor) : ICurrentUserService
+public class CurrentUserService
+    (
+        IHttpContextAccessor httpContextAccessor, 
+        IAnonymousUserService anonymousUserService
+    ) : ICurrentUserService
 {
     public Guid GetCurrentUserId()
     {
@@ -17,4 +22,7 @@ public class CurrentUserService(IHttpContextAccessor httpContextAccessor) : ICur
 
         return Guid.Empty;
     }
+
+    public Language GetLanguage()
+        => anonymousUserService.GetLanguage();
 }

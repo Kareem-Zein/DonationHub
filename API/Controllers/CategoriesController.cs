@@ -2,6 +2,7 @@
 using Application.Features.Categories.Commands.Create;
 using Application.Features.Categories.Commands.Delete;
 using Application.Features.Categories.Commands.Update;
+using Application.Features.Categories.Queries.GetById;
 using Asp.Versioning;
 using Domain.Enums;
 using MediatR;
@@ -20,7 +21,10 @@ namespace API.Controllers
         public async Task<ActionResult<Guid>> Create(CreateCategoryRequestDto request, CancellationToken cancellationToken)
         {
             var result = await sender.Send(new CreateCategoryCommand(request.NameAr, request.NameEn, request.DescriptionAr, request.DescriptionEn), cancellationToken);
-            return result.IsFailure ? result.ToActionResult(HttpContext) : Created($"categories/{result.Value!}", result.Value!);
+            return result.IsFailure ? result.ToActionResult(HttpContext) : CreatedAtRoute(
+                nameof(GetById),
+                new { id = result.Value! },
+                result.Value);
         }
         
         
@@ -36,6 +40,14 @@ namespace API.Controllers
         {
             var result = await sender.Send(new DeleteCategoryCommand(id), cancellationToken);
             return result.IsFailure ? result.ToActionResult(HttpContext) : NoContent();
+        }
+
+        [HttpGet("{id}", Name = nameof(GetById))]
+        [AllowAnonymous]
+        public async Task<ActionResult<CategoryResponseDto>> GetById(Guid id, CancellationToken cancellationToken)
+        {
+            var result = await sender.Send(new GetCategoryByIdQuery(id), cancellationToken);
+            return result.IsFailure ? result.ToActionResult(HttpContext) : Ok(result.Value!);
         }
     }
 }
