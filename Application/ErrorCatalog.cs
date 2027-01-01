@@ -8,5 +8,6 @@ public static class ErrorCatalog
         public const string NameArExists = $"{nameof(Category)}.{nameof(NameArExists)}";
         public const string NameEnExists = $"{nameof(Category)}.{nameof(NameEnExists)}";
         public const string Failure = $"{nameof(Category)}.{nameof(Failure)}";
+        public const string DeleteFailed = $"{nameof(Category)}.{nameof(DeleteFailed)}";
     }
 }

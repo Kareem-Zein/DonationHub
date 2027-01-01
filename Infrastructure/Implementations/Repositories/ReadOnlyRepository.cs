@@ -11,11 +11,11 @@ internal class ReadOnlyRepository<T>(AppDbContext appDbContext) : IReadOnlyRepos
     private readonly DbSet<T> _set = appDbContext.Set<T>();
     private IQueryable<T> _defaultQuery => _set.AsNoTracking();
 
-    public async Task<bool> AnyAsync(Expression<Func<T, bool>> predicate, CancellationToken cancellationToken)
-        => await GetQuery(predicate).AnyAsync(cancellationToken);
+    public async Task<bool> AnyAsync(Expression<Func<T, bool>> predicate, CancellationToken cancellationToken, bool ignoreQueryFilters = false)
+        => await GetQuery(predicate, ignoreQueryFilters: ignoreQueryFilters).AnyAsync(cancellationToken);
 
-    public async Task<bool> AnyAsync(CancellationToken cancellationToken)
-        => await GetQuery().AnyAsync(cancellationToken);
+    public async Task<bool> AnyAsync(CancellationToken cancellationToken, bool ignoreQueryFilters = false)
+        => await GetQuery(ignoreQueryFilters: ignoreQueryFilters).AnyAsync(cancellationToken);
 
     public async Task<int> CountAsync(Expression<Func<T, bool>> predicate, CancellationToken cancellationToken)
         => await GetQuery(predicate).CountAsync(cancellationToken);
@@ -35,11 +35,16 @@ internal class ReadOnlyRepository<T>(AppDbContext appDbContext) : IReadOnlyRepos
     public async Task<IReadOnlyList<TSelector>> ListAsync<TSelector>(Expression<Func<T, TSelector>> selector, CancellationToken cancellationToken)
         => await GetQuery().Select(selector).ToListAsync(cancellationToken);
 
-    private IQueryable<T> GetQuery(Expression<Func<T, bool>>? predicate = null)
+    private IQueryable<T> GetQuery(Expression<Func<T, bool>>? predicate = null, bool ignoreQueryFilters = false)
     {
-        if (predicate is null)
-            return _defaultQuery;
+        var query = _defaultQuery;
 
-        return _defaultQuery.Where(predicate);
+        if (predicate is not null)
+            query = query.Where(predicate);
+
+        if (ignoreQueryFilters)
+            query = query.IgnoreQueryFilters();
+
+        return query;
     }
 }

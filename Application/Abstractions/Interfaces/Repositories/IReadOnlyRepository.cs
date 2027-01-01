@@ -11,6 +11,6 @@ public interface IReadOnlyRepository<T> where T: EntityBase
     Task<TSelector?> FirstOrDefaultAsync<TSelector>(Expression<Func<T, TSelector>> selector, CancellationToken cancellationToken);
     Task<int> CountAsync(Expression<Func<T, bool>> predicate, CancellationToken cancellationToken);
     Task<int> CountAsync(CancellationToken cancellationToken);
-    Task<bool> AnyAsync(Expression<Func<T, bool>> predicate, CancellationToken cancellationToken);
-    Task<bool> AnyAsync(CancellationToken cancellationToken);
+    Task<bool> AnyAsync(Expression<Func<T, bool>> predicate, CancellationToken cancellationToken, bool ignoreQueryFilters = false);
+    Task<bool> AnyAsync(CancellationToken cancellationToken, bool ignoreQueryFilters = false);
 }
